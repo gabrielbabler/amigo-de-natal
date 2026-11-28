@@ -60,7 +60,7 @@ export async function POST(req: Request) {
     const adminToken = generateSecretToken();
     const participantToken = generateSecretToken();
     const budgetCents = Math.round(data.budgetReais * 100);
-    const pinHash = hashPin(data.organizerPin);
+    const pinHash = await hashPin(data.organizerPin);
 
     const created = await db.transaction(async (tx) => {
       const [group] = await tx

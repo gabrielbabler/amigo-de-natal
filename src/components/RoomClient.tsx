@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Flame,
   Gift,
+  KeyRound,
   Loader2,
   Share2,
   ShieldCheck,
@@ -24,6 +25,7 @@ import {
   type ChaosRevealPayload,
   type GroupMode,
 } from "@/lib/types";
+import { getMercadoLivreCuratedListUrl } from "@/lib/affiliates";
 
 interface RoomState {
   group: {
@@ -47,6 +49,7 @@ interface RoomState {
     id: string;
     name: string;
     tags: string[];
+    hasPin: boolean;
     isOrganizer: boolean;
     isParticipating: boolean;
     vipUnlocked: boolean;
@@ -70,14 +73,23 @@ interface RevealData {
   chaos: ChaosRevealPayload | null;
 }
 
-export function RoomClient({ slug }: { slug: string }) {
+export function RoomClient({
+  slug,
+  initialResetPin = false,
+}: {
+  slug: string;
+  initialResetPin?: boolean;
+}) {
   const [room, setRoom] = useState<RoomState | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [localToken, setLocalToken] = useState<string | undefined>(undefined);
 
   // Onboarding / Recovery form state
-  const [authTab, setAuthTab] = useState<"join" | "recover">("join");
+  const [resetPinFlow, setResetPinFlow] = useState(initialResetPin);
+  const [authTab, setAuthTab] = useState<"join" | "recover">(
+    initialResetPin ? "recover" : "join"
+  );
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [pin, setPin] = useState("");
@@ -208,6 +220,10 @@ export function RoomClient({ slug }: { slug: string }) {
       }
 
       setSimilarWarning(null);
+      setResetPinFlow(false);
+      if (typeof window !== "undefined" && window.location.search) {
+        window.history.replaceState({}, "", `/sala/${slug}`);
+      }
       setLocalToken(json.participant.participantToken);
       if (room) {
         upsertLocalGroup({
@@ -388,9 +404,23 @@ export function RoomClient({ slug }: { slug: string }) {
         </div>
       </section>
 
-      {/* Case 1: Not yet identified in this browser */}
-      {!room.currentParticipant && (
+      {/* Case 1: Not yet identified in this browser, or creating a new PIN after organizer reset */}
+      {(!room.currentParticipant ||
+        (resetPinFlow && !room.currentParticipant.hasPin)) && (
         <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          {resetPinFlow && authTab === "recover" && (
+            <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-100">
+              <KeyRound className="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300" />
+              <div className="space-y-1">
+                <p className="font-extrabold">Criar novo PIN</p>
+                <p className="text-amber-900/90 dark:text-amber-200">
+                  Digite o WhatsApp que você usou neste grupo e escolha um novo
+                  PIN de 4 dígitos para voltar a acessar.
+                </p>
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
             <button
               type="button"
@@ -465,7 +495,9 @@ export function RoomClient({ slug }: { slug: string }) {
                 <label className="mb-1.5 block text-base font-bold text-slate-800 dark:text-slate-200">
                   {authTab === "join"
                     ? "Crie um PIN (4 dígitos)"
-                    : "Seu PIN (4 dígitos)"}
+                    : resetPinFlow
+                      ? "Novo PIN (4 dígitos)"
+                      : "Seu PIN (4 dígitos)"}
                 </label>
                 <input
                   required
@@ -586,6 +618,8 @@ export function RoomClient({ slug }: { slug: string }) {
                 <Loader2 className="h-5 w-5 animate-spin" />
               ) : authTab === "join" ? (
                 "Confirmar Participação"
+              ) : resetPinFlow ? (
+                "Salvar novo PIN e entrar"
               ) : (
                 "Acessar meu Sorteio"
               )}
@@ -595,7 +629,9 @@ export function RoomClient({ slug }: { slug: string }) {
       )}
 
       {/* Case 2: Organizer chose not to participate */}
-      {room.currentParticipant && !room.currentParticipant.isParticipating && (
+      {room.currentParticipant &&
+        !(resetPinFlow && !room.currentParticipant.hasPin) &&
+        !room.currentParticipant.isParticipating && (
         <section className="space-y-3 rounded-3xl border border-slate-200 bg-white p-5 text-center dark:border-slate-800 dark:bg-slate-900">
           <p className="text-lg font-bold text-slate-900 dark:text-white">
             Você está apenas organizando este grupo.
@@ -611,7 +647,9 @@ export function RoomClient({ slug }: { slug: string }) {
       )}
 
       {/* Case 3: Joined & Waiting for Draw */}
-      {room.currentParticipant?.isParticipating && !room.group.drawCompleted && (
+      {room.currentParticipant?.isParticipating &&
+        !(resetPinFlow && !room.currentParticipant.hasPin) &&
+        !room.group.drawCompleted && (
         <section className="space-y-4 rounded-3xl border border-emerald-200 bg-emerald-50/70 p-5 dark:border-emerald-900 dark:bg-emerald-950/30">
           <div className="flex items-center gap-3">
             <CheckCircle2 className="h-8 w-8 shrink-0 text-[#15803D] dark:text-emerald-400" />
@@ -639,7 +677,9 @@ export function RoomClient({ slug }: { slug: string }) {
       )}
 
       {/* Case 4: Draw Completed -> Private Reveal */}
-      {room.currentParticipant?.isParticipating && room.group.drawCompleted && (
+      {room.currentParticipant?.isParticipating &&
+        !(resetPinFlow && !room.currentParticipant.hasPin) &&
+        room.group.drawCompleted && (
         <section className="space-y-5">
           {loadingReveal && (
             <div className="flex flex-col items-center rounded-3xl border border-slate-200 bg-white p-8 dark:border-slate-800 dark:bg-slate-900">
@@ -765,6 +805,24 @@ export function RoomClient({ slug }: { slug: string }) {
                         </a>
                       </div>
                     ))}
+
+                    <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3 dark:border-amber-900/60 dark:bg-amber-950/30">
+                      <p className="mb-2 text-sm font-bold text-amber-950 dark:text-amber-100">
+                        Lista especial de Amigo Secreto
+                      </p>
+                      <a
+                        href={getMercadoLivreCuratedListUrl()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() =>
+                          trackEvent("AFFILIATE_CLICK", "mercadolivre")
+                        }
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#FFE600] px-3 text-sm font-extrabold text-slate-900 transition hover:bg-[#f5dc00]"
+                      >
+                        <span>Opções de presentes no Mercado Livre</span>
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    </div>
                   </div>
                 </div>
               )}

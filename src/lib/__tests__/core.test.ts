@@ -12,6 +12,7 @@ import { hashPin, nextPinFailureState, verifyPin } from "../pin";
 import {
   buildAmazonSearchUrl,
   buildMercadoLivreSearchUrl,
+  getMercadoLivreCuratedListUrl,
 } from "../affiliates";
 
 describe("computeDrawAssignments", () => {
@@ -84,11 +85,11 @@ describe("phone & fuzzy name utilities", () => {
 });
 
 describe("PIN hashing & rate limit", () => {
-  it("hashes and verifies 4-digit PINs securely", () => {
-    const hash = hashPin("1984");
+  it("hashes and verifies 4-digit PINs securely", async () => {
+    const hash = await hashPin("1984");
     expect(hash).not.toContain("1984");
-    expect(verifyPin("1984", hash)).toBe(true);
-    expect(verifyPin("0000", hash)).toBe(false);
+    expect(await verifyPin("1984", hash)).toBe(true);
+    expect(await verifyPin("0000", hash)).toBe(false);
   });
 
   it("locks after 5 failed attempts", () => {
@@ -110,5 +111,8 @@ describe("affiliate URL builders", () => {
 
     const meli = buildMercadoLivreSearchUrl("cafeteira italiana");
     expect(meli).toContain("mercadolivre.com.br/cafeteira-italiana");
+
+    const curatedMeli = getMercadoLivreCuratedListUrl();
+    expect(curatedMeli).toBe("https://meli.la/2w2qv7T");
   });
 });

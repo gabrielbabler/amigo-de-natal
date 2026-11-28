@@ -78,7 +78,7 @@ export async function POST(req: Request) {
         continue;
       }
 
-      if (verifyPin(parsed.data.pin, p.pinHash)) {
+      if (await verifyPin(parsed.data.pin, p.pinHash)) {
         if (p.pinAttempts > 0) {
           await db
             .update(participants)

@@ -1,17 +1,31 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { groups } from "@/db/schema";
 import { RoomClient } from "@/components/RoomClient";
 import { formatBrlFromCents, MODE_CONFIG, type GroupMode } from "@/lib/types";
 
+const getCachedGroupMetadata = unstable_cache(
+  async (slug: string) =>
+    db.query.groups.findFirst({
+      where: eq(groups.slug, slug),
+      columns: {
+        name: true,
+        mode: true,
+        budgetCents: true,
+        revealDate: true,
+      },
+    }),
+  ["room-metadata"],
+  { revalidate: 60 }
+);
+
 export async function generateMetadata(context: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await context.params;
-  const group = await db.query.groups.findFirst({
-    where: eq(groups.slug, slug),
-  });
+  const group = await getCachedGroupMetadata(slug);
 
   if (!group) {
     return {
@@ -37,7 +51,9 @@ export async function generateMetadata(context: {
 
 export default async function RoomPage(context: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ resetPin?: string }>;
 }) {
   const { slug } = await context.params;
-  return <RoomClient slug={slug} />;
+  const { resetPin } = await context.searchParams;
+  return <RoomClient slug={slug} initialResetPin={resetPin === "1"} />;
 }

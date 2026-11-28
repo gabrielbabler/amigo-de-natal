@@ -68,7 +68,10 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${inter.variable} ${plusJakarta.variable}`}
     >
-      <body className={`${inter.className} min-h-screen antialiased`}>
+      <body
+        suppressHydrationWarning
+        className={`${inter.className} min-h-screen antialiased`}
+      >
         <Script
           id="Cookiebot"
           src="https://consent.cookiebot.com/uc.js"

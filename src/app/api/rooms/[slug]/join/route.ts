@@ -97,7 +97,7 @@ export async function POST(
 
       // If organizer reset the PIN (pinHash === null), allow setting a new PIN on recovery
       if (!existingByPhone.pinHash) {
-        const newPinHash = hashPin(data.pin);
+        const newPinHash = await hashPin(data.pin);
         await db
           .update(participants)
           .set({
@@ -138,7 +138,7 @@ export async function POST(
       }
 
       // Recovery mode: verify PIN
-      const valid = verifyPin(data.pin, existingByPhone.pinHash);
+      const valid = await verifyPin(data.pin, existingByPhone.pinHash);
       if (!valid) {
         const failState = nextPinFailureState(existingByPhone.pinAttempts);
         await db
@@ -230,7 +230,7 @@ export async function POST(
     }
 
     const participantToken = generateSecretToken();
-    const pinHash = hashPin(data.pin);
+    const pinHash = await hashPin(data.pin);
 
     const [created] = await db
       .insert(participants)

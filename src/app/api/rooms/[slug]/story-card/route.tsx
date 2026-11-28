@@ -161,6 +161,8 @@ export async function GET(
       height: 1920,
       headers: {
         "Content-Disposition": `attachment; filename="amigo-de-natal-${slug}.png"`,
+        "Cache-Control":
+          "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
       },
     }
   );

@@ -68,10 +68,12 @@ export function AdminClient({
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
+  const [copiedResetId, setCopiedResetId] = useState<string | null>(null);
 
   // Exclusions form
   const [giverId, setGiverId] = useState("");
   const [excludedId, setExcludedId] = useState("");
+  const [isCouple, setIsCouple] = useState(false);
 
   // Clean ?token= from URL immediately so screenshots don't leak it
   useEffect(() => {
@@ -128,7 +130,9 @@ export function AdminClient({
     void fetchAdmin();
   }, [fetchAdmin]);
 
-  const runAdminAction = async (payload: Record<string, unknown>) => {
+  const runAdminAction = async (
+    payload: Record<string, unknown>
+  ): Promise<boolean> => {
     setActionError(null);
     setBusy(true);
     try {
@@ -146,10 +150,12 @@ export function AdminClient({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Falha na operação.");
       await fetchAdmin();
+      return true;
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : "Erro ao executar ação."
       );
+      return false;
     } finally {
       setBusy(false);
     }
@@ -238,6 +244,7 @@ export function AdminClient({
       ? window.location.origin
       : process.env.NEXT_PUBLIC_APP_URL ?? "https://amigodenatal.com.br";
   const inviteUrl = `${origin}/sala/${data.group.slug}`;
+  const resetPinUrl = `${inviteUrl}?resetPin=1`;
   const adminRecoveryUrl = `${origin}/sala/${data.group.slug}/admin?token=${data.group.adminToken}`;
   const mode = MODE_CONFIG[data.group.mode] ?? MODE_CONFIG.SECRETO;
 
@@ -443,7 +450,7 @@ export function AdminClient({
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-[#DC2626] dark:text-red-400">
             <Flame className="h-5 w-5" />
-            <h2 className="text-lg font-black">Regras Anti-Casal & Modo Caos</h2>
+            <h2 className="text-lg font-black">Regras Anti-Casal</h2>
           </div>
           <span className="rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-extrabold text-[#15803D] dark:bg-emerald-950 dark:text-emerald-300">
             Grátis
@@ -452,52 +459,66 @@ export function AdminClient({
 
         <div className="space-y-3">
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-            Restrições anti-casal (quem não pode tirar quem):
+            Quem não pode tirar quem
           </p>
 
           {!data.group.drawCompleted && activeParticipants.length >= 2 && (
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <select
-                value={giverId}
-                onChange={(e) => setGiverId(e.target.value)}
-                className="min-h-12 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base dark:border-slate-700 dark:bg-slate-800"
-              >
-                <option value="">Quem...</option>
-                {activeParticipants.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={excludedId}
-                onChange={(e) => setExcludedId(e.target.value)}
-                className="min-h-12 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base dark:border-slate-700 dark:bg-slate-800"
-              >
-                <option value="">Não pode tirar...</option>
-                {activeParticipants
-                  .filter((p) => p.id !== giverId)
-                  .map((p) => (
+            <div className="space-y-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <select
+                  value={giverId}
+                  onChange={(e) => setGiverId(e.target.value)}
+                  className="min-h-12 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option value="">Quem...</option>
+                  {activeParticipants.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
                     </option>
                   ))}
-              </select>
-              <button
-                type="button"
-                disabled={busy || !giverId || !excludedId}
-                onClick={() =>
-                  void runAdminAction({
-                    action: "add_exclusion",
-                    giverId,
-                    excludedReceiverId: excludedId,
-                  })
-                }
-                className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl bg-[#15803D] px-4 text-sm font-bold text-white disabled:opacity-50"
-              >
-                <Plus className="h-4 w-4" />
-                <span>Bloquear</span>
-              </button>
+                </select>
+                <select
+                  value={excludedId}
+                  onChange={(e) => setExcludedId(e.target.value)}
+                  className="min-h-12 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option value="">Não pode tirar...</option>
+                  {activeParticipants
+                    .filter((p) => p.id !== giverId)
+                    .map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={busy || !giverId || !excludedId}
+                  onClick={() =>
+                    void runAdminAction({
+                      action: "add_exclusion",
+                      giverId,
+                      excludedReceiverId: excludedId,
+                      isCouple,
+                    })
+                  }
+                  className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl bg-[#15803D] px-4 text-sm font-bold text-white disabled:opacity-50"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>Bloquear</span>
+                </button>
+              </div>
+              <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={isCouple}
+                  onChange={(e) => setIsCouple(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-[#15803D] focus:ring-[#15803D]"
+                />
+                <span>
+                  <strong>Casal</strong> (nenhum dos dois tira o outro)
+                </span>
+              </label>
             </div>
           )}
 
@@ -569,11 +590,10 @@ export function AdminClient({
 
                 {data.group.drawCompleted && p.isParticipating && (
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                      p.revealedAt
-                        ? "bg-emerald-100 text-[#15803D] dark:bg-emerald-950 dark:text-emerald-300"
-                        : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200"
-                    }`}
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${p.revealedAt
+                      ? "bg-emerald-100 text-[#15803D] dark:bg-emerald-950 dark:text-emerald-300"
+                      : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+                      }`}
                   >
                     {p.revealedAt ? "Já abriu" : "Não abriu"}
                   </span>
@@ -597,20 +617,62 @@ export function AdminClient({
                     </a>
                   )}
 
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() =>
-                    void runAdminAction({
-                      action: "reset_pin",
-                      participantId: p.id,
-                    })
-                  }
-                  className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-700 dark:border-slate-700 dark:text-slate-300"
-                >
-                  <KeyRound className="h-3.5 w-3.5" />
-                  <span>Resetar PIN</span>
-                </button>
+                {p.hasPin ? (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={async () => {
+                      const ok = await runAdminAction({
+                        action: "reset_pin",
+                        participantId: p.id,
+                      });
+                      if (ok) {
+                        await navigator.clipboard?.writeText(resetPinUrl);
+                        setCopiedResetId(p.id);
+                        setTimeout(() => setCopiedResetId(null), 3000);
+                      }
+                    }}
+                    className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                  >
+                    <KeyRound className="h-3.5 w-3.5" />
+                    <span>Resetar PIN</span>
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await navigator.clipboard?.writeText(resetPinUrl);
+                        setCopiedResetId(p.id);
+                        setTimeout(() => setCopiedResetId(null), 2500);
+                      }}
+                      className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-amber-300 bg-amber-50 px-3 text-xs font-bold text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
+                    >
+                      {copiedResetId === p.id ? (
+                        <>
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[#15803D]" />
+                          <span>Link de novo PIN copiado!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>Copiar link de novo PIN</span>
+                        </>
+                      )}
+                    </button>
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(
+                        `Oi ${p.name}! Resetei seu PIN no ${data.group.name}. Abra este link, digite seu WhatsApp e crie um novo PIN de 4 dígitos: ${resetPinUrl}`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-emerald-50 px-3 text-xs font-bold text-[#15803D] dark:bg-emerald-950/60 dark:text-emerald-300"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      <span>Enviar link no WhatsApp</span>
+                    </a>
+                  </>
+                )}
 
                 {!data.group.drawCompleted && !p.isOrganizer && (
                   <button

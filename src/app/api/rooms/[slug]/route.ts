@@ -20,56 +20,59 @@ export async function GET(
     );
   }
 
-  const activeParticipants = await db.query.participants.findMany({
-    where: and(
-      eq(participants.groupId, group.id),
-      eq(participants.isParticipating, true)
-    ),
-    orderBy: [asc(participants.createdAt)],
-    columns: {
-      id: true,
-      name: true,
-      tags: true,
-      isOrganizer: true,
-      revealedAt: true,
-    },
-  });
-
   const headerToken = req.headers.get("x-participant-token") ?? undefined;
   const cookieToken = await getParticipantTokenFromCookie(slug);
   const token = cookieToken ?? headerToken;
 
-  let currentParticipant = null;
-  if (token) {
-    const found = await db.query.participants.findFirst({
+  const [activeParticipants, foundParticipant] = await Promise.all([
+    db.query.participants.findMany({
       where: and(
         eq(participants.groupId, group.id),
-        eq(participants.participantToken, token)
+        eq(participants.isParticipating, true)
       ),
+      orderBy: [asc(participants.createdAt)],
       columns: {
         id: true,
         name: true,
         tags: true,
         isOrganizer: true,
-        isParticipating: true,
-        vipUnlocked: true,
         revealedAt: true,
-        pushSubscription: true,
       },
-    });
-    if (found) {
-      currentParticipant = {
-        id: found.id,
-        name: found.name,
-        tags: found.tags,
-        isOrganizer: found.isOrganizer,
-        isParticipating: found.isParticipating,
-        vipUnlocked: found.vipUnlocked,
-        revealedAt: found.revealedAt,
-        hasPushSubscription: Boolean(found.pushSubscription),
-      };
-    }
-  }
+    }),
+    token
+      ? db.query.participants.findFirst({
+          where: and(
+            eq(participants.groupId, group.id),
+            eq(participants.participantToken, token)
+          ),
+          columns: {
+            id: true,
+            name: true,
+            tags: true,
+            pinHash: true,
+            isOrganizer: true,
+            isParticipating: true,
+            vipUnlocked: true,
+            revealedAt: true,
+            pushSubscription: true,
+          },
+        })
+      : Promise.resolve(null),
+  ]);
+
+  const currentParticipant = foundParticipant
+    ? {
+        id: foundParticipant.id,
+        name: foundParticipant.name,
+        tags: foundParticipant.tags,
+        hasPin: Boolean(foundParticipant.pinHash),
+        isOrganizer: foundParticipant.isOrganizer,
+        isParticipating: foundParticipant.isParticipating,
+        vipUnlocked: foundParticipant.vipUnlocked,
+        revealedAt: foundParticipant.revealedAt,
+        hasPushSubscription: Boolean(foundParticipant.pushSubscription),
+      }
+    : null;
 
   return NextResponse.json({
     group: {

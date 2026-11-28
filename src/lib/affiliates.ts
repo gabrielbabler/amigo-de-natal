@@ -1,3 +1,12 @@
+const FALLBACK_MELI_CURATED_LIST_URL = "https://meli.la/2w2qv7T";
+
+export function getMercadoLivreCuratedListUrl(): string {
+  const configured =
+    process.env.NEXT_PUBLIC_DEFAULT_MELI_CURATED_LIST_URL?.trim() ||
+    process.env.NEXT_PUBLIC_MELI_SOCIAL_URL?.trim();
+  return configured || FALLBACK_MELI_CURATED_LIST_URL;
+}
+
 export function buildAmazonSearchUrl(
   searchQuery: string,
   maxPriceCents?: number

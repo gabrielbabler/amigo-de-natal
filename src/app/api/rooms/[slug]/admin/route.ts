@@ -107,6 +107,7 @@ const adminActionSchema = z.discriminatedUnion("action", [
     action: z.literal("add_exclusion"),
     giverId: z.string().uuid(),
     excludedReceiverId: z.string().uuid(),
+    isCouple: z.boolean().optional(),
   }),
   z.object({
     action: z.literal("remove_exclusion"),
@@ -216,14 +217,21 @@ export async function PATCH(
         { status: 400 }
       );
     }
-    await db
-      .insert(exclusions)
-      .values({
+    const values = [
+      {
         groupId: group.id,
         giverId: cmd.giverId,
         excludedReceiverId: cmd.excludedReceiverId,
-      })
-      .onConflictDoNothing();
+      },
+    ];
+    if (cmd.isCouple) {
+      values.push({
+        groupId: group.id,
+        giverId: cmd.excludedReceiverId,
+        excludedReceiverId: cmd.giverId,
+      });
+    }
+    await db.insert(exclusions).values(values).onConflictDoNothing();
     return NextResponse.json({ ok: true });
   }
 

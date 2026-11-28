@@ -72,22 +72,23 @@ export async function GET(
     );
   }
 
-  const receiver = await db.query.participants.findFirst({
-    where: eq(participants.id, assignment.receiverId),
-  });
+  const [receiver] = await Promise.all([
+    db.query.participants.findFirst({
+      where: eq(participants.id, assignment.receiverId),
+    }),
+    !giver.revealedAt
+      ? db
+          .update(participants)
+          .set({ revealedAt: new Date() })
+          .where(eq(participants.id, giver.id))
+      : Promise.resolve(),
+  ]);
 
   if (!receiver) {
     return NextResponse.json(
       { error: "Pessoa sorteada não encontrada." },
       { status: 404 }
     );
-  }
-
-  if (!giver.revealedAt) {
-    await db
-      .update(participants)
-      .set({ revealedAt: new Date() })
-      .where(eq(participants.id, giver.id));
   }
 
   const chaos = await getOrCreateChaosReveal({

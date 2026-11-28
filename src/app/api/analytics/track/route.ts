@@ -10,8 +10,16 @@ const trackSchema = z.object({
   groupId: z.string().uuid().optional(),
 });
 
+const BOT_UA_REGEX =
+  /bot|crawler|spider|slurp|facebookexternalhit|whatsapp|telegrambot|discordbot|headless/i;
+
 export async function POST(req: Request) {
   try {
+    const ua = req.headers.get("user-agent") ?? "";
+    if (BOT_UA_REGEX.test(ua)) {
+      return NextResponse.json({ ok: true });
+    }
+
     const body = await req.json();
     const parsed = trackSchema.safeParse(body);
     if (!parsed.success) {
