@@ -31,8 +31,10 @@ export const MODE_CONFIG: Record<GroupMode, ModeMetadata> = {
       "Plantas",
       "Academia",
       "Skincare",
-      "Séries",
+      "Decoração",
       "Música",
+      "Papelaria",
+      "Tecnologia",
     ],
   },
   ONCA: {
