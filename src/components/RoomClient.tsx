@@ -105,6 +105,8 @@ export function RoomClient({
   const [loadingReveal, setLoadingReveal] = useState(false);
   const [unwrapped, setUnwrapped] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
+  const [storyBusy, setStoryBusy] = useState<"download" | "share" | null>(null);
+  const [storyFeedback, setStoryFeedback] = useState<string | null>(null);
 
   useEffect(() => {
     const entry = readLocalGroups().find((g) => g.slug === slug);
@@ -294,12 +296,44 @@ export function RoomClient({
     }
   };
 
+  const fetchStoryCardBlob = async (): Promise<Blob> => {
+    const res = await fetch(`/api/rooms/${slug}/story-card`);
+    if (!res.ok) throw new Error("Não foi possível gerar o card.");
+    return res.blob();
+  };
+
+  const triggerStoryDownload = (blob: Blob) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `amigo-de-natal-${slug}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const handleDownloadStory = async () => {
+    trackEvent("STORY_CARD_SHARE");
+    setStoryFeedback(null);
+    setStoryBusy("download");
+    try {
+      const blob = await fetchStoryCardBlob();
+      triggerStoryDownload(blob);
+    } catch {
+      const a = document.createElement("a");
+      a.href = `/api/rooms/${slug}/story-card`;
+      a.download = `amigo-de-natal-${slug}.png`;
+      a.click();
+    } finally {
+      setStoryBusy(null);
+    }
+  };
+
   const handleShareStory = async () => {
     trackEvent("STORY_CARD_SHARE");
-    const cardUrl = `/api/rooms/${slug}/story-card`;
+    setStoryFeedback(null);
+    setStoryBusy("share");
     try {
-      const res = await fetch(cardUrl);
-      const blob = await res.blob();
+      const blob = await fetchStoryCardBlob();
       const file = new File([blob], `amigo-de-natal-${slug}.png`, {
         type: "image/png",
       });
@@ -310,13 +344,30 @@ export function RoomClient({
         });
         return;
       }
-    } catch {
-      // Fallback to direct download
+      if (
+        typeof ClipboardItem !== "undefined" &&
+        navigator.clipboard?.write
+      ) {
+        await navigator.clipboard.write([
+          new ClipboardItem({ "image/png": blob }),
+        ]);
+        setStoryFeedback(
+          "Imagem copiada! Cole (Ctrl+V / ⌘V) direto no WhatsApp Web ou baixe o PNG."
+        );
+        return;
+      }
+      triggerStoryDownload(blob);
+      setStoryFeedback(
+        "Card baixado! Envie a imagem direto pelo WhatsApp ou poste nos Stories."
+      );
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        return;
+      }
+      setStoryFeedback("Não foi possível compartilhar a imagem. Tente baixar o PNG.");
+    } finally {
+      setStoryBusy(null);
     }
-    const a = document.createElement("a");
-    a.href = cardUrl;
-    a.download = `amigo-de-natal-${slug}.png`;
-    a.click();
   };
 
   const toggleTag = (tag: string) => {
@@ -722,15 +773,43 @@ export function RoomClient({
                   </div>
                 )}
 
-                <button
-                  type="button"
-                  onClick={handleShareStory}
-                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 text-base font-extrabold text-slate-900 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                >
-                  <Share2 className="h-5 w-5 text-[#DC2626] dark:text-red-400" />
-                  <span>Baixar Card 9:16 para Stories / Status</span>
-                  <Download className="h-4 w-4" />
-                </button>
+                <div className="space-y-2.5 pt-1">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      disabled={storyBusy !== null}
+                      onClick={handleShareStory}
+                      className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#DC2626] via-[#E11D48] to-[#D97706] px-4 text-sm font-extrabold text-white shadow-sm transition hover:opacity-95 disabled:opacity-60"
+                    >
+                      {storyBusy === "share" ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Share2 className="h-4 w-4" />
+                      )}
+                      <span>WhatsApp / Stories</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={storyBusy !== null}
+                      onClick={handleDownloadStory}
+                      className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 text-sm font-extrabold text-slate-900 transition hover:bg-slate-100 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    >
+                      {storyBusy === "download" ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Download className="h-4 w-4" />
+                      )}
+                      <span>Baixar Card 9:16</span>
+                    </button>
+                  </div>
+
+                  {storyFeedback && (
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                      {storyFeedback}
+                    </p>
+                  )}
+                </div>
               </div>
 
               {/* Modo Caos IA Content */}

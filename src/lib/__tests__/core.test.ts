@@ -14,6 +14,8 @@ import {
   buildMercadoLivreSearchUrl,
   getMercadoLivreCuratedListUrl,
 } from "../affiliates";
+import { buildTagsKey, normalizeTags, renderChaosPayload } from "../ai";
+import { formatBrlFromCents } from "../types";
 
 describe("computeDrawAssignments", () => {
   it("throws when fewer than 3 participants", () => {
@@ -114,5 +116,35 @@ describe("affiliate URL builders", () => {
 
     const curatedMeli = getMercadoLivreCuratedListUrl();
     expect(curatedMeli).toBe("https://meli.la/2w2qv7T");
+  });
+});
+
+describe("AI tag normalization, placeholder rendering, and flexible budget", () => {
+  it("normalizes, deduplicates, and sorts tags consistently", () => {
+    const normalized = normalizeTags(["  Tecnologia ", "livros", "Livros", "Papelaria"]);
+    expect(normalized).toEqual(["livros", "papelaria", "tecnologia"]);
+    expect(buildTagsKey(normalized)).toBe("livros | papelaria | tecnologia");
+    expect(buildTagsKey([])).toBe("__empty__");
+  });
+
+  it("replaces {{NOME}} placeholder across chaos payload fields", () => {
+    const rendered = renderChaosPayload(
+      {
+        roast: "{{NOME}} nunca acorda cedo.",
+        clues: ["{{NOME}} ama café", "Sempre chega atrasado"],
+        forfeit: "Elogie {{nome}} em voz alta.",
+      },
+      "Mariana"
+    );
+    expect(rendered.roast).toBe("Mariana nunca acorda cedo.");
+    expect(rendered.clues[0]).toBe("Mariana ama café");
+    expect(rendered.forfeit).toBe("Elogie Mariana em voz alta.");
+  });
+
+  it("formats zero budget as Valor livre and omits price filter in affiliate links", () => {
+    expect(formatBrlFromCents(0)).toBe("Valor livre");
+    expect(formatBrlFromCents(8000)).toContain("80,00");
+    expect(buildAmazonSearchUrl("café especial", 0)).not.toContain("high-price");
+    expect(buildMercadoLivreSearchUrl("café especial", 0)).not.toContain("_PriceRange_");
   });
 });

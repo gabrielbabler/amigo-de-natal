@@ -5,10 +5,12 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  real,
   text,
   timestamp,
   uniqueIndex,
   uuid,
+  vector,
 } from "drizzle-orm/pg-core";
 
 export const groupModeEnum = pgEnum("group_mode", [
@@ -72,7 +74,7 @@ export const participants = pgTable(
     tags: jsonb("tags").$type<string[]>().default([]).notNull(),
     isOrganizer: boolean("is_organizer").default(false).notNull(),
     isParticipating: boolean("is_participating").default(true).notNull(),
-    vipUnlocked: boolean("vip_unlocked").default(false).notNull(),
+    vipUnlocked: boolean("vip_unlocked").default(true).notNull(),
     revealedAt: timestamp("revealed_at", { withTimezone: true }),
     pushSubscription: jsonb("push_subscription").$type<Record<
       string,
@@ -175,6 +177,42 @@ export const payments = pgTable(
   ]
 );
 
+export const tagEmbeddings = pgTable("tag_embeddings", {
+  tagsKey: text("tags_key").primaryKey(),
+  embedding: vector("embedding", { dimensions: 768 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export const aiTemplatePool = pgTable(
+  "ai_template_pool",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    generationType: aiGenerationTypeEnum("generation_type").notNull(),
+    mode: groupModeEnum("mode").notNull(),
+    tagsKey: text("tags_key").notNull(),
+    normalizedTags: text("normalized_tags").array().notNull(),
+    embedding: vector("embedding", { dimensions: 768 }).notNull(),
+    model: text("model").notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("ai_template_pool_lookup_idx").on(
+      t.generationType,
+      t.mode,
+      t.tagsKey
+    ),
+    index("ai_template_pool_embedding_idx").using(
+      "hnsw",
+      t.embedding.op("vector_cosine_ops")
+    ),
+  ]
+);
+
 export const aiGenerations = pgTable(
   "ai_generations",
   {
@@ -188,8 +226,13 @@ export const aiGenerations = pgTable(
     receiverId: uuid("receiver_id")
       .notNull()
       .references(() => participants.id, { onDelete: "cascade" }),
+    templateId: uuid("template_id").references(() => aiTemplatePool.id, {
+      onDelete: "set null",
+    }),
     generationType: aiGenerationTypeEnum("generation_type").notNull(),
     model: text("model").notNull(),
+    source: text("source").default("gemini_live").notNull(),
+    similarityScore: real("similarity_score"),
     payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
@@ -202,6 +245,7 @@ export const aiGenerations = pgTable(
       t.receiverId,
       t.generationType
     ),
+    index("ai_generations_group_template_idx").on(t.groupId, t.templateId),
   ]
 );
 

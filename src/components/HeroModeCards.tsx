@@ -16,6 +16,7 @@ export function HeroModeCards() {
   const [selectedMode, setSelectedMode] = useState<GroupMode | null>(null);
   const [groupName, setGroupName] = useState("");
   const [budgetReais, setBudgetReais] = useState(80);
+  const [noBudgetLimit, setNoBudgetLimit] = useState(false);
   const [revealDate, setRevealDate] = useState("2026-12-25");
   const [organizerName, setOrganizerName] = useState("");
   const [organizerPhone, setOrganizerPhone] = useState("");
@@ -77,7 +78,7 @@ export function HeroModeCards() {
     if (groupName.trim().length < 2) {
       missing.push("Nome do grupo (mínimo 2 letras).");
     }
-    if (!budgetReais || Number(budgetReais) < 10) {
+    if (!noBudgetLimit && (!budgetReais || Number(budgetReais) < 10)) {
       missing.push("Valor sugerido do presente (mínimo R$ 10).");
     }
     if (!revealDate) {
@@ -108,7 +109,7 @@ export function HeroModeCards() {
         body: JSON.stringify({
           groupName,
           mode: selectedMode,
-          budgetReais: Number(budgetReais),
+          budgetReais: noBudgetLimit ? 0 : Number(budgetReais),
           revealDate,
           organizerName,
           organizerPhone,
@@ -262,14 +263,25 @@ export function HeroModeCards() {
                           Valor (R$)
                         </label>
                         <input
-                          required
+                          required={!noBudgetLimit}
+                          disabled={noBudgetLimit}
                           type="number"
                           min={10}
                           max={5000}
-                          value={budgetReais}
+                          value={noBudgetLimit ? "" : budgetReais}
+                          placeholder={noBudgetLimit ? "Livre" : "80"}
                           onChange={(e) => setBudgetReais(Number(e.target.value))}
-                          className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 focus:border-[#15803D] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                          className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 focus:border-[#15803D] focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:disabled:bg-slate-800/50"
                         />
+                        <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                          <input
+                            type="checkbox"
+                            checked={noBudgetLimit}
+                            onChange={(e) => setNoBudgetLimit(e.target.checked)}
+                            className="h-4 w-4 rounded border-slate-300 text-[#15803D] focus:ring-[#15803D]"
+                          />
+                          Sem valor definido (livre)
+                        </label>
                       </div>
                       <div>
                         <label className="mb-1.5 block text-base font-bold text-slate-800 dark:text-slate-200">

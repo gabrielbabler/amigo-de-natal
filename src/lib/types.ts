@@ -105,6 +105,9 @@ export const CHAOS_PRICE_CENTS = 1490; // R$ 14,90
 export const VIP_PRICE_CENTS = 490; // R$ 4,90
 
 export function formatBrlFromCents(cents: number): string {
+  if (cents <= 0) {
+    return "Valor livre";
+  }
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",
     currency: "BRL",

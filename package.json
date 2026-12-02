@@ -11,10 +11,14 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
-    "db:push": "drizzle-kit push"
+    "db:push": "drizzle-kit push",
+    "ai:hotload": "tsx scripts/hotload-ai.ts"
   },
   "dependencies": {
     "@google/genai": "^1.30.0",
+    "@langfuse/otel": "^6.1.1",
+    "@langfuse/tracing": "^6.1.1",
+    "@opentelemetry/sdk-trace-base": "^2.12.1",
     "@types/three": "^0.187.0",
     "drizzle-orm": "^0.44.7",
     "lucide-react": "^0.554.0",

@@ -21,7 +21,12 @@ import { getDefaultPostNewYearExpiry } from "@/lib/types";
 const createRoomSchema = z.object({
   groupName: z.string().trim().min(2, "Digite o nome do grupo.").max(60),
   mode: z.enum(["SECRETO", "ONCA", "CHOCOLATE"]),
-  budgetReais: z.number().min(10, "Valor mínimo R$ 10.").max(5000),
+  budgetReais: z
+    .number()
+    .refine(
+      (v) => v === 0 || (v >= 10 && v <= 5000),
+      "Valor deve ser livre (0) ou entre R$ 10 e R$ 5.000."
+    ),
   revealDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida."),
   organizerName: z.string().trim().min(2, "Digite seu nome.").max(50),
   organizerPhone: z.string().trim().min(8, "Digite seu WhatsApp com DDD."),

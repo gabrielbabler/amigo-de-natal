@@ -59,19 +59,36 @@ export default function PainelSecretoPage() {
   const [needsAuth, setNeedsAuth] = useState(false);
   const [keyInput, setKeyInput] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const loadMetrics = useCallback(async () => {
+  const loadMetrics = useCallback(async (fromLogin = false) => {
     setLoading(true);
     try {
       const res = await fetch("/api/founder/metrics");
       if (res.status === 401) {
         setNeedsAuth(true);
+        if (fromLogin) {
+          setAuthError(
+            "A sessão não foi mantida. Verifique se o site está em HTTPS e se os cookies estão habilitados."
+          );
+        }
         return;
       }
-      if (!res.ok) throw new Error("Erro ao carregar métricas.");
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        throw new Error(
+          errJson.error ?? `Erro ao carregar métricas (HTTP ${res.status}).`
+        );
+      }
       const json = (await res.json()) as MetricsPayload;
       setMetrics(json);
       setNeedsAuth(false);
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : "Erro ao carregar métricas."
+      );
     } finally {
       setLoading(false);
     }
@@ -95,17 +112,27 @@ export default function PainelSecretoPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
-    const res = await fetch("/api/founder/metrics", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key: keyInput }),
-    });
-    if (!res.ok) {
-      setAuthError("Chave secreta incorreta.");
-      return;
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/founder/metrics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: keyInput }),
+      });
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        setAuthError(errJson.error ?? "Chave secreta incorreta.");
+        return;
+      }
+      setKeyInput("");
+      await loadMetrics(true);
+    } catch {
+      setAuthError("Erro de conexão ao validar a chave.");
+    } finally {
+      setSubmitting(false);
     }
-    setKeyInput("");
-    await loadMetrics();
   };
 
   if (loading && !metrics && !needsAuth) {
@@ -139,9 +166,10 @@ export default function PainelSecretoPage() {
           )}
           <button
             type="submit"
-            className="min-h-12 w-full rounded-2xl bg-[#15803D] font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950"
+            disabled={submitting}
+            className="min-h-12 w-full rounded-2xl bg-[#15803D] font-extrabold text-white disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950"
           >
-            Entrar
+            {submitting ? "Entrando..." : "Entrar"}
           </button>
         </form>
       </div>

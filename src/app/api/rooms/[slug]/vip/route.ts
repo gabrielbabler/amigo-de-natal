@@ -51,13 +51,6 @@ export async function GET(
     );
   }
 
-  if (!giver.vipUnlocked) {
-    return NextResponse.json(
-      { error: "Consultor de Presentes VIP não desbloqueado." },
-      { status: 403 }
-    );
-  }
-
   const assignment = await db.query.assignments.findFirst({
     where: and(
       eq(assignments.groupId, group.id),

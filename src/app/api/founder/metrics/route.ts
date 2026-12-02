@@ -33,11 +33,14 @@ export async function POST(req: Request) {
     );
   }
 
+  const isHttps =
+    req.headers.get("x-forwarded-proto") === "https" ||
+    new URL(req.url).protocol === "https:";
   const res = NextResponse.json({ ok: true });
   res.cookies.set(COOKIE_NAME, body.key!, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isHttps,
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });
