@@ -151,7 +151,8 @@ export function areNamesSimilar(nameA: string, nameB: string): boolean {
   if (a === b) return true;
 
   const maxLen = Math.max(a.length, b.length);
-  if (maxLen >= 4 && levenshtein(a, b) <= 2) {
+  const maxAllowedDist = maxLen >= 7 ? 2 : maxLen >= 4 ? 1 : 0;
+  if (maxAllowedDist > 0 && levenshtein(a, b) <= maxAllowedDist) {
     return true;
   }
 

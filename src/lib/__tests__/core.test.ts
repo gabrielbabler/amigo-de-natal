@@ -90,6 +90,9 @@ describe("phone & fuzzy name utilities", () => {
     expect(areNamesSimilar("João Silva", "joao silva")).toBe(true);
     expect(areNamesSimilar("Maria Clara", "Maria Clra")).toBe(true);
     expect(areNamesSimilar("Lucas", "Fernanda")).toBe(false);
+    expect(areNamesSimilar("BOB", "Baby")).toBe(false);
+    expect(areNamesSimilar("João", "José")).toBe(false);
+    expect(areNamesSimilar("Ana", "Anna")).toBe(true);
   });
 });
 
