@@ -16,14 +16,14 @@ export function MyLocalGroups() {
   if (groups.length === 0) return null;
 
   return (
-    <section className="space-y-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex items-center justify-between">
+    <section className="space-y-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
           Seus Amigos de Natal neste aparelho
         </h2>
         <Link
           href="/meus-grupos"
-          className="text-sm font-bold text-[#15803D] underline underline-offset-4 dark:text-emerald-400"
+          className="shrink-0 text-sm font-bold text-[#15803D] underline underline-offset-4 dark:text-emerald-400"
         >
           Outro aparelho?
         </Link>
@@ -37,10 +37,10 @@ export function MyLocalGroups() {
               key={item.slug}
               className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/60"
             >
-              <div className="flex items-center gap-3">
-                <span className="text-2xl">{mode.emoji}</span>
-                <div>
-                  <p className="font-bold text-slate-900 dark:text-white">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <span className="shrink-0 text-2xl">{mode.emoji}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="break-words font-bold text-slate-900 dark:text-white">
                     {item.name}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">

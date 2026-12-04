@@ -173,19 +173,19 @@ export default function MeusGruposPage() {
                   {g.isOrganizer && (
                     <Link
                       href={`/sala/${g.slug}/admin`}
-                      className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-2xl border-2 border-[#15803D] px-4 text-sm font-extrabold text-[#15803D] dark:border-emerald-400 dark:text-emerald-400"
+                      className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-2xl border-2 border-[#15803D] px-4 text-sm font-extrabold text-[#15803D] sm:w-auto sm:flex-1 dark:border-emerald-400 dark:text-emerald-400"
                     >
-                      <ShieldCheck className="h-4 w-4" />
+                      <ShieldCheck className="h-4 w-4 shrink-0" />
                       <span>Painel do Organizador</span>
                     </Link>
                   )}
                   {g.isParticipating && (
                     <Link
                       href={`/sala/${g.slug}`}
-                      className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[#15803D] px-4 text-sm font-extrabold text-white dark:bg-emerald-500 dark:text-slate-950"
+                      className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-2xl bg-[#15803D] px-4 text-sm font-extrabold text-white sm:w-auto sm:flex-1 dark:bg-emerald-500 dark:text-slate-950"
                     >
                       <span>Abrir minha sala</span>
-                      <ArrowRight className="h-4 w-4" />
+                      <ArrowRight className="h-4 w-4 shrink-0" />
                     </Link>
                   )}
                 </div>
@@ -208,7 +208,7 @@ export default function MeusGruposPage() {
           WhatsApp, abra por lá. Se perdeu o link e o PIN, fale com o suporte em{" "}
           <a
             href={`mailto:${supportEmail}`}
-            className="font-bold underline underline-offset-2"
+            className="break-all font-bold underline underline-offset-2"
           >
             {supportEmail}
           </a>{" "}

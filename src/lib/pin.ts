@@ -5,6 +5,25 @@ const scryptAsync = promisify(scrypt);
 const PEPPER = process.env.PIN_PEPPER ?? "dev-amigo-de-natal-pepper";
 const MAX_PIN_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
+export const PIN_RESET_TTL_MS = 24 * 60 * 60 * 1000;
+
+export function getPinResetExpiresAt(now = Date.now()): Date {
+  return new Date(now + PIN_RESET_TTL_MS);
+}
+
+export function isPinResetValid(
+  storedToken: string | null | undefined,
+  providedToken: string | null | undefined,
+  expiresAt: Date | null | undefined,
+  now = Date.now()
+): boolean {
+  if (!storedToken || !providedToken || !expiresAt) return false;
+  if (expiresAt.getTime() <= now) return false;
+  const a = Buffer.from(storedToken);
+  const b = Buffer.from(providedToken);
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+}
 
 export function isValidPin(pin: string): boolean {
   return /^\d{4}$/.test(pin);

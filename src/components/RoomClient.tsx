@@ -76,9 +76,11 @@ interface RevealData {
 export function RoomClient({
   slug,
   initialResetPin = false,
+  initialResetToken = null,
 }: {
   slug: string;
   initialResetPin?: boolean;
+  initialResetToken?: string | null;
 }) {
   const [room, setRoom] = useState<RoomState | null>(null);
   const [loading, setLoading] = useState(true);
@@ -87,6 +89,7 @@ export function RoomClient({
 
   // Onboarding / Recovery form state
   const [resetPinFlow, setResetPinFlow] = useState(initialResetPin);
+  const [resetToken, setResetToken] = useState<string | null>(initialResetToken);
   const [authTab, setAuthTab] = useState<"join" | "recover">(
     initialResetPin ? "recover" : "join"
   );
@@ -201,6 +204,8 @@ export function RoomClient({
           pin,
           tags: authTab === "join" ? selectedTags : [],
           confirmSimilarName,
+          resetToken:
+            authTab === "recover" && resetToken ? resetToken : undefined,
         }),
       });
       const json = await res.json();
@@ -223,6 +228,7 @@ export function RoomClient({
 
       setSimilarWarning(null);
       setResetPinFlow(false);
+      setResetToken(null);
       if (typeof window !== "undefined" && window.location.search) {
         window.history.replaceState({}, "", `/sala/${slug}`);
       }
@@ -411,15 +417,15 @@ export function RoomClient({
   return (
     <div className="space-y-6">
       {/* Group Banner */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="text-4xl">{mode.emoji}</span>
-            <div>
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <span className="shrink-0 text-3xl sm:text-4xl">{mode.emoji}</span>
+            <div className="min-w-0 flex-1">
               <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-[#15803D] dark:bg-emerald-950 dark:text-emerald-300">
                 {mode.title}
               </span>
-              <h1 className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+              <h1 className="mt-1 break-words text-xl font-black text-slate-900 sm:text-2xl dark:text-white">
                 {room.group.name}
               </h1>
             </div>
@@ -427,7 +433,7 @@ export function RoomClient({
           {room.currentParticipant?.isOrganizer && (
             <Link
               href={`/sala/${slug}/admin`}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-sm font-bold text-[#15803D] dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-sm font-bold text-[#15803D] dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
             >
               <ShieldCheck className="h-4 w-4" />
               <span>Admin</span>
@@ -436,19 +442,19 @@ export function RoomClient({
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-          <div className="rounded-2xl bg-slate-50 p-3 dark:bg-slate-800/70">
+          <div className="min-w-0 rounded-2xl bg-slate-50 p-3 dark:bg-slate-800/70">
             <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400">
               Valor sugerido
             </span>
-            <span className="text-lg font-extrabold text-slate-900 dark:text-white">
+            <span className="break-words text-base font-extrabold text-slate-900 sm:text-lg dark:text-white">
               {formatBrlFromCents(room.group.budgetCents)}
             </span>
           </div>
-          <div className="rounded-2xl bg-slate-50 p-3 dark:bg-slate-800/70">
+          <div className="min-w-0 rounded-2xl bg-slate-50 p-3 dark:bg-slate-800/70">
             <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400">
               Revelação
             </span>
-            <span className="text-lg font-extrabold text-slate-900 dark:text-white">
+            <span className="text-base font-extrabold text-slate-900 sm:text-lg dark:text-white">
               {dateFormatted}
             </span>
           </div>
@@ -456,9 +462,8 @@ export function RoomClient({
       </section>
 
       {/* Case 1: Not yet identified in this browser, or creating a new PIN after organizer reset */}
-      {(!room.currentParticipant ||
-        (resetPinFlow && !room.currentParticipant.hasPin)) && (
-        <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      {(!room.currentParticipant || resetPinFlow) && (
+        <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
           {resetPinFlow && authTab === "recover" && (
             <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-100">
               <KeyRound className="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300" />
@@ -512,7 +517,7 @@ export function RoomClient({
             className="space-y-4"
           >
             {authTab === "join" && (
-              <div>
+              <div className="min-w-0">
                 <label className="mb-1.5 block text-base font-bold text-slate-800 dark:text-slate-200">
                   Seu nome ou apelido
                 </label>
@@ -522,13 +527,13 @@ export function RoomClient({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Ex: Primo Lucas"
-                  className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="min-h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
               </div>
             )}
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
+              <div className="min-w-0">
                 <label className="mb-1.5 block text-base font-bold text-slate-800 dark:text-slate-200">
                   WhatsApp (com DDD)
                 </label>
@@ -539,10 +544,10 @@ export function RoomClient({
                   value={phone}
                   onChange={(e) => setPhone(formatBrPhoneInput(e.target.value))}
                   placeholder="(11) 98765-4321"
-                  className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="min-h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="mb-1.5 block text-base font-bold text-slate-800 dark:text-slate-200">
                   {authTab === "join"
                     ? "Crie um PIN (4 dígitos)"
@@ -559,7 +564,7 @@ export function RoomClient({
                   value={pin}
                   onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
                   placeholder="••••"
-                  className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base tracking-widest text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="min-h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 text-base tracking-widest text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
               </div>
             </div>
@@ -608,7 +613,7 @@ export function RoomClient({
                       }
                     }}
                     placeholder={mode.tagPlaceholder}
-                    className="min-h-12 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    className="min-h-12 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                   />
                   <button
                     type="button"
@@ -621,7 +626,7 @@ export function RoomClient({
                         setCustomTag("");
                       }
                     }}
-                    className="min-h-12 rounded-xl bg-slate-200 px-4 text-sm font-bold text-slate-800 dark:bg-slate-700 dark:text-white"
+                    className="min-h-12 shrink-0 rounded-xl bg-slate-200 px-3.5 text-sm font-bold text-slate-800 sm:px-4 dark:bg-slate-700 dark:text-white"
                   >
                     + Tag
                   </button>
@@ -681,7 +686,7 @@ export function RoomClient({
 
       {/* Case 2: Organizer chose not to participate */}
       {room.currentParticipant &&
-        !(resetPinFlow && !room.currentParticipant.hasPin) &&
+        !resetPinFlow &&
         !room.currentParticipant.isParticipating && (
         <section className="space-y-3 rounded-3xl border border-slate-200 bg-white p-5 text-center dark:border-slate-800 dark:bg-slate-900">
           <p className="text-lg font-bold text-slate-900 dark:text-white">
@@ -699,7 +704,7 @@ export function RoomClient({
 
       {/* Case 3: Joined & Waiting for Draw */}
       {room.currentParticipant?.isParticipating &&
-        !(resetPinFlow && !room.currentParticipant.hasPin) &&
+        !resetPinFlow &&
         !room.group.drawCompleted && (
         <section className="space-y-4 rounded-3xl border border-emerald-200 bg-emerald-50/70 p-5 dark:border-emerald-900 dark:bg-emerald-950/30">
           <div className="flex items-center gap-3">
@@ -729,7 +734,7 @@ export function RoomClient({
 
       {/* Case 4: Draw Completed -> Private Reveal */}
       {room.currentParticipant?.isParticipating &&
-        !(resetPinFlow && !room.currentParticipant.hasPin) &&
+        !resetPinFlow &&
         room.group.drawCompleted && (
         <section className="space-y-5">
           {loadingReveal && (
@@ -925,24 +930,24 @@ export function RoomClient({
               key={p.id}
               className="flex items-center justify-between gap-3 py-3"
             >
-              <div>
-                <p className="font-bold text-slate-900 dark:text-white">
+              <div className="min-w-0 flex-1">
+                <p className="break-words font-bold text-slate-900 dark:text-white">
                   {p.name}{" "}
                   {p.isOrganizer && (
-                    <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    <span className="ml-1 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                       Organizador
                     </span>
                   )}
                 </p>
                 {p.tags.length > 0 && (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="break-words text-xs text-slate-500 dark:text-slate-400">
                     {p.tags.join(" • ")}
                   </p>
                 )}
               </div>
               {room.group.drawCompleted && (
                 <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
                     p.hasRevealed
                       ? "bg-emerald-100 text-[#15803D] dark:bg-emerald-950 dark:text-emerald-300"
                       : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"

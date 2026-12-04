@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Ban,
   CheckCircle2,
   Copy,
   KeyRound,
@@ -12,7 +13,6 @@ import {
   Plus,
   RefreshCw,
   Shuffle,
-  Flame,
   Trash2,
   UserMinus,
   UserPlus,
@@ -44,6 +44,8 @@ interface AdminState {
     isOrganizer: boolean;
     isParticipating: boolean;
     hasPin: boolean;
+    pinResetToken: string | null;
+    pinResetExpiresAt: string | null;
     vipUnlocked: boolean;
     revealedAt: string | null;
   }>;
@@ -244,7 +246,10 @@ export function AdminClient({
       ? window.location.origin
       : process.env.NEXT_PUBLIC_APP_URL ?? "https://amigodenatal.com.br";
   const inviteUrl = `${origin}/sala/${data.group.slug}`;
-  const resetPinUrl = `${inviteUrl}?resetPin=1`;
+  const buildResetPinUrl = (token: string | null) =>
+    token
+      ? `${inviteUrl}?resetPin=1&resetToken=${encodeURIComponent(token)}`
+      : `${inviteUrl}?resetPin=1`;
   const adminRecoveryUrl = `${origin}/sala/${data.group.slug}/admin?token=${data.group.adminToken}`;
   const mode = MODE_CONFIG[data.group.mode] ?? MODE_CONFIG.SECRETO;
 
@@ -260,27 +265,27 @@ export function AdminClient({
     `🔐 Meu link secreto de Organizador (${data.group.name}): ${adminRecoveryUrl}`
   )}`;
 
-  const whatsappDrawBroadcastLink = `https://wa.me/?text=${encodeURIComponent(
+  const whatsappDrawBroadcastLink = `https://api.whatsapp.com/send?text=${encodeURIComponent(
     `🎄 O sorteio do *${data.group.name}* acabou de acontecer!\nDescubra quem você tirou aqui: ${inviteUrl}`
   )}`;
 
   return (
     <div className="space-y-6">
       {/* Header card */}
-      <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-[#15803D] dark:bg-emerald-950 dark:text-emerald-300">
+          <div className="min-w-0 flex-1">
+            <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-[#15803D] dark:bg-emerald-950 dark:text-emerald-300">
               Painel do Organizador • {mode.title}
             </span>
-            <h1 className="mt-1.5 text-2xl font-black text-slate-900 dark:text-white">
+            <h1 className="mt-1.5 break-words text-xl font-black text-slate-900 sm:text-2xl dark:text-white">
               {mode.emoji} {data.group.name}
             </h1>
           </div>
           {organizer?.isParticipating && (
             <Link
               href={`/sala/${slug}`}
-              className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-3 text-sm font-bold text-slate-800 dark:border-slate-700 dark:text-slate-100"
+              className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-xl border border-slate-300 px-3 text-xs font-bold text-slate-800 sm:text-sm dark:border-slate-700 dark:text-slate-100"
             >
               Ver minha sala
             </Link>
@@ -330,9 +335,9 @@ export function AdminClient({
             href={whatsappAdminBackupLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 px-3 py-2 text-center text-xs font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
-            <KeyRound className="h-3.5 w-3.5" />
+            <KeyRound className="h-3.5 w-3.5 shrink-0" />
             <span>Salvar meu link secreto de Admin no meu WhatsApp</span>
           </a>
         </div>
@@ -445,16 +450,11 @@ export function AdminClient({
         )}
       </section>
 
-      {/* Modo Caos & Exclusions (100% Free) */}
+      {/* Exclusions */}
       <section className="space-y-4 rounded-3xl border border-red-200 bg-white p-5 shadow-sm dark:border-red-900/60 dark:bg-slate-900">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-[#DC2626] dark:text-red-400">
-            <Flame className="h-5 w-5" />
-            <h2 className="text-lg font-black">Regras Anti-Casal</h2>
-          </div>
-          <span className="rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-extrabold text-[#15803D] dark:bg-emerald-950 dark:text-emerald-300">
-            Grátis
-          </span>
+        <div className="flex items-center gap-2 text-[#DC2626] dark:text-red-400">
+          <Ban className="h-5 w-5" />
+          <h2 className="text-lg font-black">Regras Anti-Casal</h2>
         </div>
 
         <div className="space-y-3">
@@ -468,7 +468,7 @@ export function AdminClient({
                 <select
                   value={giverId}
                   onChange={(e) => setGiverId(e.target.value)}
-                  className="min-h-12 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base dark:border-slate-700 dark:bg-slate-800"
+                  className="min-h-12 w-full min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base dark:border-slate-700 dark:bg-slate-800"
                 >
                   <option value="">Quem...</option>
                   {activeParticipants.map((p) => (
@@ -480,7 +480,7 @@ export function AdminClient({
                 <select
                   value={excludedId}
                   onChange={(e) => setExcludedId(e.target.value)}
-                  className="min-h-12 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base dark:border-slate-700 dark:bg-slate-800"
+                  className="min-h-12 w-full min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base dark:border-slate-700 dark:bg-slate-800"
                 >
                   <option value="">Não pode tirar...</option>
                   {activeParticipants
@@ -502,7 +502,7 @@ export function AdminClient({
                       isCouple,
                     })
                   }
-                  className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl bg-[#15803D] px-4 text-sm font-bold text-white disabled:opacity-50"
+                  className="inline-flex min-h-12 shrink-0 items-center justify-center gap-1 rounded-xl bg-[#15803D] px-4 text-sm font-bold text-white disabled:opacity-50"
                 >
                   <Plus className="h-4 w-4" />
                   <span>Bloquear</span>
@@ -535,9 +535,9 @@ export function AdminClient({
                 return (
                   <div
                     key={ex.id}
-                    className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-sm dark:bg-slate-800"
+                    className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-sm dark:bg-slate-800"
                   >
-                    <span>
+                    <span className="min-w-0 flex-1 break-words">
                       <strong>{gName}</strong> não tira{" "}
                       <strong>{rName}</strong>
                     </span>
@@ -550,7 +550,7 @@ export function AdminClient({
                             exclusionId: ex.id,
                           })
                         }
-                        className="min-h-10 px-2 text-xs font-bold text-[#DC2626]"
+                        className="min-h-10 shrink-0 px-2 text-xs font-bold text-[#DC2626]"
                       >
                         Remover
                       </button>
@@ -573,8 +573,8 @@ export function AdminClient({
           {data.participants.map((p) => (
             <div key={p.id} className="space-y-2 py-3">
               <div className="flex items-center justify-between gap-2">
-                <div>
-                  <p className="font-bold text-slate-900 dark:text-white">
+                <div className="min-w-0 flex-1">
+                  <p className="break-words font-bold text-slate-900 dark:text-white">
                     {p.name}{" "}
                     {!p.isParticipating && (
                       <span className="text-xs text-slate-400">
@@ -590,7 +590,7 @@ export function AdminClient({
 
                 {data.group.drawCompleted && p.isParticipating && (
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${p.revealedAt
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${p.revealedAt
                       ? "bg-emerald-100 text-[#15803D] dark:bg-emerald-950 dark:text-emerald-300"
                       : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200"
                       }`}
@@ -617,19 +617,32 @@ export function AdminClient({
                     </a>
                   )}
 
-                {p.hasPin ? (
+                {!p.pinResetToken && p.hasPin ? (
                   <button
                     type="button"
                     disabled={busy}
                     onClick={async () => {
-                      const ok = await runAdminAction({
-                        action: "reset_pin",
-                        participantId: p.id,
+                      const res = await fetch(`/api/rooms/${slug}/admin`, {
+                        method: "POST",
+                        headers: {
+                          "Content-Type": "application/json",
+                          ...(queryToken ? { "x-admin-token": queryToken } : {}),
+                        },
+                        body: JSON.stringify({
+                          action: "reset_pin",
+                          participantId: p.id,
+                        }),
                       });
-                      if (ok) {
-                        await navigator.clipboard?.writeText(resetPinUrl);
+                      const json = await res.json().catch(() => ({}));
+                      if (res.ok && json.pinResetToken) {
+                        await navigator.clipboard?.writeText(
+                          buildResetPinUrl(json.pinResetToken)
+                        );
                         setCopiedResetId(p.id);
                         setTimeout(() => setCopiedResetId(null), 3000);
+                        await fetchAdmin();
+                      } else {
+                        setError(json.error ?? "Não foi possível resetar o PIN.");
                       }
                     }}
                     className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-700 dark:border-slate-700 dark:text-slate-300"
@@ -642,7 +655,9 @@ export function AdminClient({
                     <button
                       type="button"
                       onClick={async () => {
-                        await navigator.clipboard?.writeText(resetPinUrl);
+                        await navigator.clipboard?.writeText(
+                          buildResetPinUrl(p.pinResetToken)
+                        );
                         setCopiedResetId(p.id);
                         setTimeout(() => setCopiedResetId(null), 2500);
                       }}
@@ -662,7 +677,7 @@ export function AdminClient({
                     </button>
                     <a
                       href={`https://wa.me/?text=${encodeURIComponent(
-                        `Oi ${p.name}! Resetei seu PIN no ${data.group.name}. Abra este link, digite seu WhatsApp e crie um novo PIN de 4 dígitos: ${resetPinUrl}`
+                        `Oi ${p.name}! Resetei seu PIN no ${data.group.name}. Abra este link em até 24h, digite seu WhatsApp e crie um novo PIN de 4 dígitos: ${buildResetPinUrl(p.pinResetToken)}`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"

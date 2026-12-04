@@ -196,7 +196,7 @@ export default function PainelSecretoPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="text-xs font-extrabold uppercase tracking-wider text-[#DC2626] dark:text-red-400">
             Painel do Fundador
@@ -312,9 +312,9 @@ export default function PainelSecretoPage() {
             return (
               <div
                 key={m}
-                className="rounded-2xl bg-slate-50 p-3 dark:bg-slate-800/60"
+                className="min-w-0 rounded-2xl bg-slate-50 p-2.5 sm:p-3 dark:bg-slate-800/60"
               >
-                <span className="block text-xs font-bold text-slate-500">
+                <span className="block truncate text-[11px] font-bold text-slate-500 sm:text-xs">
                   {m}
                 </span>
                 <span className="text-xl font-black text-slate-900 dark:text-white">

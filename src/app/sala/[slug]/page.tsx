@@ -51,9 +51,15 @@ export async function generateMetadata(context: {
 
 export default async function RoomPage(context: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ resetPin?: string }>;
+  searchParams: Promise<{ resetPin?: string; resetToken?: string }>;
 }) {
   const { slug } = await context.params;
-  const { resetPin } = await context.searchParams;
-  return <RoomClient slug={slug} initialResetPin={resetPin === "1"} />;
+  const { resetPin, resetToken } = await context.searchParams;
+  return (
+    <RoomClient
+      slug={slug}
+      initialResetPin={Boolean(resetToken) || resetPin === "1"}
+      initialResetToken={resetToken ?? null}
+    />
+  );
 }

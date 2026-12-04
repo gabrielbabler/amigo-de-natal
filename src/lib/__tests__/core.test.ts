@@ -8,7 +8,14 @@ import {
   hashPhone,
   normalizeBrPhone,
 } from "../phone";
-import { hashPin, nextPinFailureState, verifyPin } from "../pin";
+import {
+  getPinResetExpiresAt,
+  hashPin,
+  isPinResetValid,
+  nextPinFailureState,
+  PIN_RESET_TTL_MS,
+  verifyPin,
+} from "../pin";
 import {
   buildAmazonSearchUrl,
   buildMercadoLivreSearchUrl,
@@ -102,6 +109,23 @@ describe("PIN hashing & rate limit", () => {
     const s5 = nextPinFailureState(4);
     expect(s5.pinAttempts).toBe(0);
     expect(s5.pinLockedUntil).toBeInstanceOf(Date);
+  });
+
+  it("validates 24h PIN reset tokens and rejects expired or mismatched tokens", () => {
+    const now = 1_700_000_000_000;
+    const expiresAt = getPinResetExpiresAt(now);
+    expect(expiresAt.getTime() - now).toBe(PIN_RESET_TTL_MS);
+
+    expect(isPinResetValid("abc123", "abc123", expiresAt, now + 1000)).toBe(
+      true
+    );
+    expect(isPinResetValid("abc123", "wrong1", expiresAt, now + 1000)).toBe(
+      false
+    );
+    expect(
+      isPinResetValid("abc123", "abc123", expiresAt, now + PIN_RESET_TTL_MS + 1)
+    ).toBe(false);
+    expect(isPinResetValid(null, "abc123", expiresAt, now + 1000)).toBe(false);
   });
 });
 

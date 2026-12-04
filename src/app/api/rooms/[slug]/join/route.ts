@@ -13,6 +13,7 @@ import {
 import {
   hashPin,
   isPinLocked,
+  isPinResetValid,
   isValidPin,
   nextPinFailureState,
   verifyPin,
@@ -30,6 +31,7 @@ const joinSchema = z.object({
   pin: z.string().trim(),
   tags: z.array(z.string().trim().min(1).max(40)).max(3).default([]),
   confirmSimilarName: z.boolean().optional(),
+  resetToken: z.string().trim().optional(),
 });
 
 export async function POST(
@@ -95,8 +97,25 @@ export async function POST(
         );
       }
 
-      // If organizer reset the PIN (pinHash === null), allow setting a new PIN on recovery
-      if (!existingByPhone.pinHash) {
+      // If a resetToken was provided, validate the 24h single-use token before replacing the PIN
+      if (data.resetToken) {
+        if (
+          !isPinResetValid(
+            existingByPhone.pinResetToken,
+            data.resetToken,
+            existingByPhone.pinResetExpiresAt
+          )
+        ) {
+          return NextResponse.json(
+            {
+              code: "PIN_RESET_EXPIRED",
+              error:
+                "Este link de redefinição de PIN expirou (24h) ou já foi usado. Peça um novo link ao organizador.",
+            },
+            { status: 400 }
+          );
+        }
+
         const newPinHash = await hashPin(data.pin);
         await db
           .update(participants)
@@ -104,6 +123,53 @@ export async function POST(
             pinHash: newPinHash,
             pinAttempts: 0,
             pinLockedUntil: null,
+            pinResetToken: null,
+            pinResetExpiresAt: null,
+          })
+          .where(eq(participants.id, existingByPhone.id));
+
+        const res = NextResponse.json({
+          recovered: true,
+          participant: {
+            id: existingByPhone.id,
+            name: existingByPhone.name,
+            tags: existingByPhone.tags,
+            participantToken: existingByPhone.participantToken,
+          },
+        });
+        res.cookies.set(
+          participantCookieName(slug),
+          existingByPhone.participantToken,
+          cookieOptions()
+        );
+        return res;
+      }
+
+      // Legacy fallback: if pinHash was cleared prior to token-based resets
+      if (!existingByPhone.pinHash) {
+        if (
+          existingByPhone.pinResetExpiresAt &&
+          existingByPhone.pinResetExpiresAt.getTime() <= Date.now()
+        ) {
+          return NextResponse.json(
+            {
+              code: "PIN_RESET_EXPIRED",
+              error:
+                "Este link de redefinição de PIN expirou (24h). Peça um novo link ao organizador.",
+            },
+            { status: 400 }
+          );
+        }
+
+        const newPinHash = await hashPin(data.pin);
+        await db
+          .update(participants)
+          .set({
+            pinHash: newPinHash,
+            pinAttempts: 0,
+            pinLockedUntil: null,
+            pinResetToken: null,
+            pinResetExpiresAt: null,
           })
           .where(eq(participants.id, existingByPhone.id));
 

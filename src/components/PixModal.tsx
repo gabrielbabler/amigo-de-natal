@@ -156,15 +156,15 @@ export function PixModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 backdrop-blur-xs sm:p-4"
     >
-      <div className="flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-white shadow-2xl dark:bg-slate-900">
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-6 py-4 dark:border-slate-800">
-          <div>
-            <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+      <div className="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-white shadow-2xl dark:bg-slate-900">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:gap-4 sm:px-6 sm:py-4 dark:border-slate-800">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-extrabold text-slate-900 sm:text-xl dark:text-white">
               {title}
             </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+            <p className="mt-1 text-xs text-slate-600 sm:text-sm dark:text-slate-300">
               {subtitle}
             </p>
           </div>
@@ -172,13 +172,13 @@ export function PixModal({
             type="button"
             onClick={onClose}
             aria-label="Fechar janela de PIX"
-            className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 sm:min-h-12 sm:min-w-12 dark:hover:bg-slate-800"
           >
             <X className="h-6 w-6" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {loading && !pixData && (
             <div className="flex flex-col items-center justify-center py-10 text-slate-600 dark:text-slate-300">
               <Loader2 className="h-10 w-10 animate-spin text-[#15803D] dark:text-emerald-400" />

@@ -144,9 +144,9 @@ export function HeroModeCards() {
   return (
     <section className="space-y-6">
       <div className="space-y-4 text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e2e7ff] px-4 py-1.5 text-sm font-bold text-[#00652c] shadow-xs dark:bg-slate-800 dark:text-emerald-300">
-          <Gift className="h-4 w-4 text-[#00652c] dark:text-emerald-400" />
-          100% Grátis • Sem anúncios • Sem baixar app
+        <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full bg-[#e2e7ff] px-3.5 py-1.5 text-xs font-bold text-[#00652c] shadow-xs sm:px-4 sm:text-sm dark:bg-slate-800 dark:text-emerald-300">
+          <Gift className="h-4 w-4 shrink-0 text-[#00652c] dark:text-emerald-400" />
+          <span>100% Grátis • Sem anúncios • Sem baixar app</span>
         </span>
         <h1 className="text-3xl font-extrabold tracking-tight text-[#131b2e] sm:text-4xl dark:text-white">
           O sorteio de{" "}
@@ -173,23 +173,23 @@ export function HeroModeCards() {
               style={{ animationDelay: `${idx * 90}ms` }}
               className="animate-gentle-rise group flex min-h-24 w-full items-center justify-between gap-4 rounded-2xl border border-[#becabc]/40 bg-white p-5 text-left shadow-[0_2px_12px_rgba(19,27,46,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00652c] hover:shadow-lg active:scale-[0.99] dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-400"
             >
-              <div className="flex items-start gap-4">
+              <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:gap-4">
                 <span
                   aria-hidden="true"
-                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#f2f3ff] text-3xl transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3 dark:bg-emerald-950/60"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f2f3ff] text-2xl transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3 sm:h-14 sm:w-14 sm:text-3xl dark:bg-emerald-950/60"
                 >
                   {mode.emoji}
                 </span>
-                <div>
+                <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-xl font-extrabold text-[#131b2e] dark:text-white">
+                    <h2 className="text-lg font-extrabold text-[#131b2e] sm:text-xl dark:text-white">
                       {mode.title}
                     </h2>
                     <span className="rounded-full bg-[#d3ffd5] px-2.5 py-0.5 text-xs font-bold text-[#005323] dark:bg-emerald-950 dark:text-emerald-300">
                       {mode.badge}
                     </span>
                   </div>
-                  <p className="mt-1 text-base text-[#3f493f] dark:text-slate-300">
+                  <p className="mt-1 text-sm text-[#3f493f] sm:text-base dark:text-slate-300">
                     {mode.subtitle}
                   </p>
                 </div>
@@ -208,17 +208,17 @@ export function HeroModeCards() {
           <div
             role="dialog"
             aria-modal="true"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 backdrop-blur-xs sm:p-4"
           >
-            <div className="flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl bg-white shadow-2xl dark:bg-slate-900">
-              <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6 dark:border-slate-800">
-                <div className="flex items-center gap-3">
-                  <span className="text-3xl">{modeInfo.emoji}</span>
-                  <div>
-                    <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+            <div className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl bg-white shadow-2xl dark:bg-slate-900">
+              <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:gap-4 sm:px-6 sm:py-4 dark:border-slate-800">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <span className="shrink-0 text-3xl">{modeInfo.emoji}</span>
+                  <div className="min-w-0">
+                    <h2 className="text-lg font-extrabold text-slate-900 sm:text-xl dark:text-white">
                       Criar {modeInfo.title}
                     </h2>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-slate-500 sm:text-sm dark:text-slate-400">
                       Grátis • Você já entra como organizador(a)
                     </p>
                   </div>
@@ -227,7 +227,7 @@ export function HeroModeCards() {
                   type="button"
                   onClick={() => setSelectedMode(null)}
                   aria-label="Fechar formulário"
-                  className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 sm:min-h-12 sm:min-w-12 dark:hover:bg-slate-800"
                 >
                   <X className="h-6 w-6" />
                 </button>
@@ -235,15 +235,15 @@ export function HeroModeCards() {
 
               <div
                 ref={modalBodyRef}
-                className="flex-1 overflow-y-auto px-5 py-4 sm:px-6"
+                className="flex-1 overflow-y-auto px-4 py-4 sm:px-6"
               >
-                <form noValidate onSubmit={handleSubmit} className="space-y-5">
-                  <div className="space-y-4 rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
+                <form noValidate onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+                  <div className="space-y-4 rounded-2xl border border-slate-200 p-3.5 sm:p-4 dark:border-slate-800">
                     <p className="text-sm font-extrabold uppercase tracking-wide text-[#15803D] dark:text-emerald-400">
                       1. Dados do Grupo
                     </p>
 
-                    <div>
+                    <div className="min-w-0">
                       <label className="mb-1.5 block text-base font-bold text-slate-800 dark:text-slate-200">
                         Nome do grupo
                       </label>
@@ -253,12 +253,12 @@ export function HeroModeCards() {
                         value={groupName}
                         onChange={(e) => setGroupName(e.target.value)}
                         placeholder="Ex: Família Silva 2026"
-                        className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 focus:border-[#15803D] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                        className="min-h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 focus:border-[#15803D] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="min-w-0">
                         <label className="mb-1.5 block text-base font-bold text-slate-800 dark:text-slate-200">
                           Valor (R$)
                         </label>
@@ -271,19 +271,19 @@ export function HeroModeCards() {
                           value={noBudgetLimit ? "" : budgetReais}
                           placeholder={noBudgetLimit ? "Livre" : "80"}
                           onChange={(e) => setBudgetReais(Number(e.target.value))}
-                          className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 focus:border-[#15803D] focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:disabled:bg-slate-800/50"
+                          className="min-h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 focus:border-[#15803D] focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:disabled:bg-slate-800/50"
                         />
                         <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
                           <input
                             type="checkbox"
                             checked={noBudgetLimit}
                             onChange={(e) => setNoBudgetLimit(e.target.checked)}
-                            className="h-4 w-4 rounded border-slate-300 text-[#15803D] focus:ring-[#15803D]"
+                            className="h-4 w-4 shrink-0 rounded border-slate-300 text-[#15803D] focus:ring-[#15803D]"
                           />
                           Sem valor definido (livre)
                         </label>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <label className="mb-1.5 block text-base font-bold text-slate-800 dark:text-slate-200">
                           Revelação
                         </label>
@@ -292,18 +292,18 @@ export function HeroModeCards() {
                           type="date"
                           value={revealDate}
                           onChange={(e) => setRevealDate(e.target.value)}
-                          className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 focus:border-[#15803D] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                          className="min-h-12 w-full min-w-0 max-w-full appearance-none rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 focus:border-[#15803D] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="space-y-4 rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
+                  <div className="space-y-4 rounded-2xl border border-slate-200 p-3.5 sm:p-4 dark:border-slate-800">
                     <p className="text-sm font-extrabold uppercase tracking-wide text-[#DC2626] dark:text-red-400">
                       2. Seus Dados (Organizador)
                     </p>
 
-                    <div>
+                    <div className="min-w-0">
                       <label className="mb-1.5 block text-base font-bold text-slate-800 dark:text-slate-200">
                         Seu nome ou apelido
                       </label>
@@ -313,12 +313,12 @@ export function HeroModeCards() {
                         value={organizerName}
                         onChange={(e) => setOrganizerName(e.target.value)}
                         placeholder="Ex: Tia Maria / Gabriel"
-                        className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 focus:border-[#15803D] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                        className="min-h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 focus:border-[#15803D] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                       />
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div>
+                      <div className="min-w-0">
                         <label className="mb-1.5 block text-base font-bold text-slate-800 dark:text-slate-200">
                           WhatsApp (com DDD)
                         </label>
@@ -331,10 +331,10 @@ export function HeroModeCards() {
                             setOrganizerPhone(formatBrPhoneInput(e.target.value))
                           }
                           placeholder="(11) 98765-4321"
-                          className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 focus:border-[#15803D] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                          className="min-h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 focus:border-[#15803D] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                         />
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <label className="mb-1.5 block text-base font-bold text-slate-800 dark:text-slate-200">
                           PIN de 4 dígitos
                         </label>
@@ -349,7 +349,7 @@ export function HeroModeCards() {
                             setOrganizerPin(e.target.value.replace(/\D/g, ""))
                           }
                           placeholder="Ex: 1234"
-                          className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base tracking-widest text-slate-900 focus:border-[#15803D] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                          className="min-h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 text-base tracking-widest text-slate-900 focus:border-[#15803D] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                         />
                       </div>
                     </div>
@@ -398,12 +398,12 @@ export function HeroModeCards() {
                             }
                           }}
                           placeholder="Ou digite uma tag..."
-                          className="min-h-12 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                          className="min-h-12 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                         />
                         <button
                           type="button"
                           onClick={addCustomTag}
-                          className="min-h-12 rounded-xl bg-slate-200 px-4 text-sm font-bold text-slate-800 dark:bg-slate-700 dark:text-white"
+                          className="min-h-12 shrink-0 rounded-xl bg-slate-200 px-3.5 text-sm font-bold text-slate-800 sm:px-4 dark:bg-slate-700 dark:text-white"
                         >
                           Adicionar
                         </button>

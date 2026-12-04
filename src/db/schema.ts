@@ -70,6 +70,8 @@ export const participants = pgTable(
     pinHash: text("pin_hash"),
     pinAttempts: integer("pin_attempts").default(0).notNull(),
     pinLockedUntil: timestamp("pin_locked_until", { withTimezone: true }),
+    pinResetToken: text("pin_reset_token"),
+    pinResetExpiresAt: timestamp("pin_reset_expires_at", { withTimezone: true }),
     participantToken: text("participant_token").notNull(),
     tags: jsonb("tags").$type<string[]>().default([]).notNull(),
     isOrganizer: boolean("is_organizer").default(false).notNull(),

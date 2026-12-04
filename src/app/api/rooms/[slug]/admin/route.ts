@@ -10,7 +10,8 @@ import {
   participants,
 } from "@/db/schema";
 import { maskBrPhone } from "@/lib/phone";
-import { getAdminTokenFromCookie } from "@/lib/tokens";
+import { getPinResetExpiresAt } from "@/lib/pin";
+import { generateSecretToken, getAdminTokenFromCookie } from "@/lib/tokens";
 
 async function authorizeAdmin(req: Request, slug: string) {
   const group = await db.query.groups.findFirst({
@@ -71,17 +72,26 @@ export async function GET(
       drawCompletedAt: group.drawCompletedAt,
       adminToken: group.adminToken,
     },
-    participants: groupParticipants.map((p) => ({
-      id: p.id,
-      name: p.name,
-      maskedPhone: maskBrPhone(p.phoneLast4),
-      tags: p.tags,
-      isOrganizer: p.isOrganizer,
-      isParticipating: p.isParticipating,
-      hasPin: Boolean(p.pinHash),
-      vipUnlocked: p.vipUnlocked,
-      revealedAt: p.revealedAt,
-    })),
+    participants: groupParticipants.map((p) => {
+      const hasActiveReset = Boolean(
+        p.pinResetToken &&
+          p.pinResetExpiresAt &&
+          p.pinResetExpiresAt.getTime() > Date.now()
+      );
+      return {
+        id: p.id,
+        name: p.name,
+        maskedPhone: maskBrPhone(p.phoneLast4),
+        tags: p.tags,
+        isOrganizer: p.isOrganizer,
+        isParticipating: p.isParticipating,
+        hasPin: Boolean(p.pinHash),
+        pinResetToken: hasActiveReset ? p.pinResetToken : null,
+        pinResetExpiresAt: hasActiveReset ? p.pinResetExpiresAt : null,
+        vipUnlocked: p.vipUnlocked,
+        revealedAt: p.revealedAt,
+      };
+    }),
     exclusions: groupExclusions.map((e) => ({
       id: e.id,
       giverId: e.giverId,
@@ -173,16 +183,27 @@ export async function PATCH(
   }
 
   if (cmd.action === "reset_pin") {
+    const pinResetToken = generateSecretToken();
+    const pinResetExpiresAt = getPinResetExpiresAt();
     await db
       .update(participants)
-      .set({ pinHash: null, pinAttempts: 0, pinLockedUntil: null })
+      .set({
+        pinResetToken,
+        pinResetExpiresAt,
+        pinAttempts: 0,
+        pinLockedUntil: null,
+      })
       .where(
         and(
           eq(participants.id, cmd.participantId),
           eq(participants.groupId, group.id)
         )
       );
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({
+      ok: true,
+      pinResetToken,
+      pinResetExpiresAt,
+    });
   }
 
   if (cmd.action === "toggle_organizer_participating") {
