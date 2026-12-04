@@ -11,7 +11,7 @@ export default function HomePage() {
 
       <section className="space-y-4 rounded-3xl bg-[#f2f3ff] p-6 dark:border dark:border-slate-800 dark:bg-slate-900">
         <h2 className="text-xl font-extrabold text-[#131b2e] dark:text-white">
-          Criar e participar é 100% grátis
+          Simples, rápido e sem cadastro
         </h2>
         <ul className="space-y-3 text-base text-[#3f493f] dark:text-slate-300">
           <li className="flex items-start gap-3">

@@ -859,9 +859,6 @@ export function RoomClient({
                       <Gift className="h-5 w-5 text-[#15803D] dark:text-emerald-400" />
                       <span>Encontre o presente agora</span>
                     </h2>
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-[#15803D] dark:bg-emerald-950/60 dark:text-emerald-300">
-                      Grátis
-                    </span>
                   </div>
                   <p className="text-sm text-slate-600 dark:text-slate-300">
                     Buscas rápidas baseadas nos gostos de{" "}

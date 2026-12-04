@@ -219,7 +219,7 @@ export function HeroModeCards() {
                       Criar {modeInfo.title}
                     </h2>
                     <p className="text-xs text-slate-500 sm:text-sm dark:text-slate-400">
-                      Grátis • Você já entra como organizador(a)
+                      Você já entra como organizador(a)
                     </p>
                   </div>
                 </div>
