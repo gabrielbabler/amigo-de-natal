@@ -1,4 +1,11 @@
-import { CheckCircle2, Flame, Gift, MessageCircle, Shield } from "lucide-react";
+import {
+  CheckCircle2,
+  Flame,
+  Gift,
+  MessageCircle,
+  PlayCircle,
+  Shield,
+} from "lucide-react";
 import { HeroModeCards } from "@/components/HeroModeCards";
 import { MyLocalGroups } from "@/components/MyLocalGroups";
 
@@ -65,6 +72,41 @@ export default function HomePage() {
             </span>
           </li>
         </ul>
+      </section>
+
+      <section
+        aria-labelledby="como-funciona-heading"
+        className="space-y-4 rounded-3xl bg-[#f2f3ff] p-6 dark:border dark:border-slate-800 dark:bg-slate-900"
+      >
+        <div className="space-y-1">
+          <h2
+            id="como-funciona-heading"
+            className="flex items-center gap-2 text-xl font-extrabold text-[#131b2e] dark:text-white"
+          >
+            <PlayCircle className="h-5 w-5 shrink-0 text-[#00652c] dark:text-emerald-400" />
+            <span>Veja como funciona em 1 minuto</span>
+          </h2>
+          <p className="text-base text-[#3f493f] dark:text-slate-300">
+            Assista ao passo a passo rápido de como criar sua sala, convidar no
+            WhatsApp e fazer o sorteio.
+          </p>
+        </div>
+
+        <div className="overflow-hidden rounded-2xl bg-black">
+          <video
+            className="mx-auto max-h-[70vh] w-full"
+            controls
+            playsInline
+            preload="metadata"
+            aria-label="Vídeo explicando como funciona o Amigo de Natal"
+          >
+            <source
+              src="https://media.amigodenatal.com.br/Amigo%20de%20Natal.mp4"
+              type="video/mp4"
+            />
+            Seu navegador não suporta a reprodução de vídeo.
+          </video>
+        </div>
       </section>
     </div>
   );
